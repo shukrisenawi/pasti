@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 class Program extends Model
 {
     public const ATTENDANCE_UPDATE_WINDOW_DAYS = 7;
+    public const ATTENDANCE_UPDATE_FEATURE_STARTED_AT = '2026-08-20 00:00:00';
 
     protected $fillable = [
         'kawasan_id',
@@ -116,7 +117,17 @@ class Program extends Model
 
     public function getAttendanceUpdateDeadlineAttribute(): ?Carbon
     {
-        return $this->created_at?->copy()->addDays(self::ATTENDANCE_UPDATE_WINDOW_DAYS);
+        $createdAt = $this->created_at?->copy();
+
+        if ($createdAt === null) {
+            return null;
+        }
+
+        if ($createdAt->lessThan(self::attendanceUpdateFeatureStartedAt())) {
+            return $createdAt;
+        }
+
+        return $createdAt->addDays(self::ATTENDANCE_UPDATE_WINDOW_DAYS);
     }
 
     public function isAttendanceUpdateOpen(?Carbon $at = null): bool
@@ -124,5 +135,10 @@ class Program extends Model
         $deadline = $this->attendance_update_deadline;
 
         return $deadline !== null && ($at ?? now())->lessThanOrEqualTo($deadline);
+    }
+
+    public static function attendanceUpdateFeatureStartedAt(): Carbon
+    {
+        return Carbon::parse(self::ATTENDANCE_UPDATE_FEATURE_STARTED_AT, 'Asia/Kuala_Lumpur');
     }
 }

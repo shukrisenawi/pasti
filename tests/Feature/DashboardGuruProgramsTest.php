@@ -452,7 +452,7 @@ class DashboardGuruProgramsTest extends TestCase
             'created_by' => $user->id,
         ]);
         \DB::table('programs')->where('id', $expiredPendingProgram->id)->update([
-            'created_at' => now()->subDays(8),
+            'created_at' => \Carbon\Carbon::parse(Program::ATTENDANCE_UPDATE_FEATURE_STARTED_AT, 'Asia/Kuala_Lumpur')->subHour(),
         ]);
 
         $submittedProgram = Program::query()->create([
