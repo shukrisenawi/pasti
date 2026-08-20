@@ -499,7 +499,8 @@ class ProgramParticipationApprovalTest extends TestCase
                 N8nWebhookService::KEY_TEXT_PROGRAM_CREATED,
                 \Mockery::on(function (array $variables): bool {
                     return ($variables['tajuk'] ?? null) === 'Program Masa Tepat'
-                        && ($variables['masa'] ?? null) === ' jam 8:30pg';
+                        && ($variables['masa'] ?? null) === ' jam 8:30pg'
+                        && ($variables['tarikh_akhir'] ?? null) === now()->addDays(7)->format('d/m/Y');
                 }),
                 'https://example.test/programs/baru',
                 null

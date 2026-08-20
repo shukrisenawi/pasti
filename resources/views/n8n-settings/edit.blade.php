@@ -65,7 +65,7 @@
             <div>
                 <label for="text_program_created" class="label-base">Teks Program Baru <span class="text-rose-600">*</span></label>
                 <textarea id="text_program_created" name="text_program_created" rows="3" required class="input-base">{{ old('text_program_created', $settings['text_program_created'] ?? '') }}</textarea>
-                <p class="mt-1 text-xs text-slate-500">Placeholder: <code>{tajuk}</code>, <code>{tarikh}</code>, <code>{hari}</code>, <code>{masa}</code>, <code>{lokasi}</code></p>
+                <p class="mt-1 text-xs text-slate-500">Placeholder: <code>{tajuk}</code>, <code>{tarikh}</code>, <code>{hari}</code>, <code>{masa}</code>, <code>{lokasi}</code>, <code>{tarikh_akhir}</code></p>
             </div>
 
             <div>

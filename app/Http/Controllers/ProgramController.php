@@ -391,6 +391,7 @@ class ProgramController extends Controller
         $locationText = filled($program->location) ? ' di ' . trim((string) $program->location) : '';
         $gambar = $this->n8nWebhookService->toPublicUrl($program->banner_url);
         $link = $this->n8nWebhookService->toActionUrl(route('programs.show', $program));
+        $attendanceUpdateDeadline = $program->attendance_update_deadline?->setTimezone('Asia/Kuala_Lumpur');
 
         $this->n8nWebhookService->sendByTemplate(
             N8nWebhookService::KEY_TEXT_PROGRAM_CREATED,
@@ -400,6 +401,7 @@ class ProgramController extends Controller
                 'hari' => $dayName,
                 'masa' => $timeText,
                 'lokasi' => $locationText,
+                'tarikh_akhir' => $attendanceUpdateDeadline?->format('d/m/Y') ?? '-',
             ],
             $link,
             $gambar
