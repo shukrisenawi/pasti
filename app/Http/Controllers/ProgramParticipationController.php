@@ -40,6 +40,7 @@ class ProgramParticipationController extends Controller
             $canUpdateProgram = $program->gurus()->where('gurus.id', $guruId)->exists()
                 || $program->pasti_id === null;
             abort_unless($canUpdateProgram, 403);
+            abort_unless($program->isAttendanceUpdateOpen(), 403, __('messages.attendance_update_expired'));
         }
 
         $data = $request->validate([

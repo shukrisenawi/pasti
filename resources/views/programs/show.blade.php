@@ -36,6 +36,10 @@
             <strong>{{ __('messages.require_absence_reason') }}:</strong>
             {{ $program->require_absence_reason ? __('messages.yes') : __('messages.no') }}
         </p>
+        <p>
+            <strong>{{ __('messages.attendance_update_deadline') }}:</strong>
+            {{ $program->attendance_update_deadline?->format('d/m/Y') ?? '-' }}
+        </p>
         <p><strong>{{ __('messages.description') }}:</strong> {{ $program->description ?? '-' }}</p>
 
         @if($canUpdateOwn && blank($currentParticipation?->program_status_id))
@@ -53,38 +57,44 @@
                     </div>
                 </div>
 
-                <form
-                    method="POST"
-                    action="{{ route('programs.teachers.status.update', [$program, $currentGuruId]) }}"
-                    class="mt-4 grid gap-2 md:grid-cols-[170px_1fr_auto] md:items-center"
-                    x-data="{
-                        selectedStatusId: @js((string) ($currentParticipation?->program_status_id ?? '')),
-                        statusCodeById: @js($statusCodeById),
-                        requiresAbsenceReason() {
-                            return this.statusCodeById[this.selectedStatusId] === 'TIDAK_HADIR';
-                        }
-                    }"
-                >
-                    @csrf
-                    <select name="program_status_id" class="input-base max-w-xs text-xs" x-model="selectedStatusId">
-                        <option value="">-</option>
-                        @foreach($statuses as $status)
-                            <option value="{{ $status->id }}" @selected(($currentParticipation?->program_status_id) === $status->id)>{{ $status->name }}</option>
-                        @endforeach
-                    </select>
-                    @if($program->require_absence_reason)
-                        <div x-show="requiresAbsenceReason()" x-cloak>
-                            <input
-                                type="text"
-                                name="absence_reason"
-                                class="input-base text-xs"
-                                placeholder="{{ __('messages.absence_reason_placeholder') }}"
-                                value="{{ old('absence_reason', $currentParticipation?->absence_reason) }}"
-                            >
-                        </div>
-                    @endif
-                    <button class="btn btn-outline btn-sm">{{ __('messages.save') }}</button>
-                </form>
+                @if($canUpdateAttendance)
+                    <form
+                        method="POST"
+                        action="{{ route('programs.teachers.status.update', [$program, $currentGuruId]) }}"
+                        class="mt-4 grid gap-2 md:grid-cols-[170px_1fr_auto] md:items-center"
+                        x-data="{
+                            selectedStatusId: @js((string) ($currentParticipation?->program_status_id ?? '')),
+                            statusCodeById: @js($statusCodeById),
+                            requiresAbsenceReason() {
+                                return this.statusCodeById[this.selectedStatusId] === 'TIDAK_HADIR';
+                            }
+                        }"
+                    >
+                        @csrf
+                        <select name="program_status_id" class="input-base max-w-xs text-xs" x-model="selectedStatusId">
+                            <option value="">-</option>
+                            @foreach($statuses as $status)
+                                <option value="{{ $status->id }}" @selected(($currentParticipation?->program_status_id) === $status->id)>{{ $status->name }}</option>
+                            @endforeach
+                        </select>
+                        @if($program->require_absence_reason)
+                            <div x-show="requiresAbsenceReason()" x-cloak>
+                                <input
+                                    type="text"
+                                    name="absence_reason"
+                                    class="input-base text-xs"
+                                    placeholder="{{ __('messages.absence_reason_placeholder') }}"
+                                    value="{{ old('absence_reason', $currentParticipation?->absence_reason) }}"
+                                >
+                            </div>
+                        @endif
+                        <button class="btn btn-outline btn-sm">{{ __('messages.save') }}</button>
+                    </form>
+                @else
+                    <p class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-600">
+                        {{ __('messages.attendance_update_expired') }}
+                    </p>
+                @endif
             </div>
         @endif
 

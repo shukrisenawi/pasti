@@ -18,10 +18,14 @@
                 @php
                     $guruParticipation = ! $canManageProgram ? $program->participations->first() : null;
                     $needsResponse = ! $canManageProgram && blank($guruParticipation?->program_status_id);
+                    $attendanceUpdateOpen = $program->isAttendanceUpdateOpen();
+                    $attendanceUpdateExpired = $needsResponse && ! $attendanceUpdateOpen;
                     $hasResponded = ! $canManageProgram && filled($guruParticipation?->program_status_id);
                     $cardClasses = 'rounded-2xl border p-4 shadow-sm transition';
 
-                    if ($needsResponse) {
+                    if ($attendanceUpdateExpired) {
+                        $cardClasses .= ' border-slate-300 bg-slate-50 shadow-slate-100/70';
+                    } elseif ($needsResponse) {
                         $cardClasses .= ' border-amber-300 bg-amber-50/80 shadow-amber-100/70 ring-1 ring-amber-200/80';
                     } elseif ($hasResponded) {
                         $cardClasses .= ' border-emerald-200 bg-emerald-50/60 shadow-emerald-100/60';
@@ -32,14 +36,18 @@
 
                 <article
                     class="{{ $cardClasses }}"
-                    @if($needsResponse) data-testid="program-card-pending-response" @elseif($hasResponded) data-testid="program-card-responded" @endif
+                    @if($attendanceUpdateExpired) data-testid="program-card-expired-response" @elseif($needsResponse) data-testid="program-card-pending-response" @elseif($hasResponded) data-testid="program-card-responded" @endif
                 >
                     <div class="flex items-start justify-between gap-3">
                         <div class="space-y-1 min-w-0">
                             <h3 class="text-base font-extrabold text-slate-800">{{ $program->title }}</h3>
                             <p class="text-sm text-slate-600">{{ __('messages.location') }}: {{ $program->location ?? '-' }}</p>
                         </div>
-                        @if($needsResponse)
+                        @if($attendanceUpdateExpired)
+                            <span class="shrink-0 rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600">
+                                Tempoh Tamat
+                            </span>
+                        @elseif($needsResponse)
                             <span class="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-700">
                                 Perlu Respon
                             </span>
@@ -55,7 +63,11 @@
                         @endif
                     </div>
 
-                    @if($needsResponse)
+                    @if($attendanceUpdateExpired)
+                        <p class="mt-3 rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm font-medium text-slate-600">
+                            {{ __('messages.attendance_update_expired') }}
+                        </p>
+                    @elseif($needsResponse)
                         <p class="mt-3 rounded-xl border border-amber-200/80 bg-white/80 px-3 py-2 text-sm font-medium text-amber-800">
                             Kehadiran program ini masih belum direspon.
                         </p>
@@ -65,6 +77,7 @@
                         <p><span class="font-semibold text-slate-700">{{ __('messages.markah') }}:</span> {{ $program->markah }}</p>
                         <p><span class="font-semibold text-slate-700">{{ __('messages.date') }}:</span> {{ $program->program_date?->format('d/m/Y') }}</p>
                         <p><span class="font-semibold text-slate-700">{{ __('messages.time') }}:</span> {{ $program->program_time?->format('H:i') ?? '-' }}</p>
+                        <p><span class="font-semibold text-slate-700">{{ __('messages.attendance_update_deadline') }}:</span> {{ $program->attendance_update_deadline?->format('d/m/Y') ?? '-' }}</p>
                     </div>
 
                     <div class="mt-4 flex items-center gap-2">

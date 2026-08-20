@@ -131,6 +131,8 @@ return [
     'absence_reason_pending_review' => 'Pending admin review',
     'absence_reason_approved' => 'Reason approved',
     'absence_reason_rejected' => 'Reason rejected',
+    'attendance_update_deadline' => 'Attendance update deadline',
+    'attendance_update_expired' => 'The attendance update period has ended.',
     'approve_reason' => 'Approve reason',
     'reject_reason' => 'Reject reason',
     'saved' => 'Data saved successfully.',

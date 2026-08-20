@@ -289,6 +289,9 @@
                                             {{ $p->location ?? '-' }}
                                         </span>
                                     </p>
+                                    <p class="mt-2 text-xs font-semibold text-slate-500">
+                                        {{ __('messages.attendance_update_deadline') }}: {{ $p->attendance_update_deadline?->format('d/m/Y') ?? '-' }}
+                                    </p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <a href="{{ route('programs.show', $p) }}" wire:navigate class="rounded-xl bg-slate-50 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">
@@ -297,7 +300,7 @@
                                 </div>
                             </div>
                             
-                            @if($canUpdateOwnStatus && $currentGuruId && blank($dashboardParticipation?->program_status_id))
+                            @if($canUpdateOwnStatus && $currentGuruId && blank($dashboardParticipation?->program_status_id) && $p->isAttendanceUpdateOpen())
                                 <div class="mt-4 border-t border-slate-50 pt-4">
                                      @php($dashboardStatusCodeById = $statuses->mapWithKeys(fn ($status) => [(string) $status->id => $status->code]))
                                      <form

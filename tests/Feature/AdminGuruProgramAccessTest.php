@@ -50,6 +50,7 @@ class AdminGuruProgramAccessTest extends TestCase
             $table->unsignedBigInteger('pasti_id')->nullable();
             $table->string('name')->nullable();
             $table->string('email')->nullable();
+            $table->boolean('is_assistant')->default(false);
             $table->boolean('active')->default(true);
             $table->timestamps();
         });
@@ -436,6 +437,8 @@ class AdminGuruProgramAccessTest extends TestCase
         $this->assertStringContainsString('Sudah Respon', $html);
         $this->assertStringContainsString('Program Belum Respon', $html);
         $this->assertStringContainsString('Program Sudah Respon', $html);
+        $this->assertStringContainsString(__('messages.attendance_update_deadline'), $html);
+        $this->assertStringContainsString($pendingProgram->attendance_update_deadline->format('d/m/Y'), $html);
     }
 
     /**

@@ -134,6 +134,8 @@ return [
     'absence_reason_pending_review' => 'Menunggu semakan admin',
     'absence_reason_approved' => 'Alasan diluluskan',
     'absence_reason_rejected' => 'Alasan ditolak',
+    'attendance_update_deadline' => 'Tarikh akhir kemaskini kehadiran',
+    'attendance_update_expired' => 'Tempoh kemaskini kehadiran telah tamat.',
     'approve_reason' => 'Luluskan alasan',
     'reject_reason' => 'Tolak alasan',
     'saved' => 'Data berjaya disimpan.',

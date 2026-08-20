@@ -191,6 +191,8 @@ class GuruMobileApiController extends Controller
                 'time' => $p->program_time?->format('H:i'),
                 'location' => $p->location,
                 'markah' => (int) ($p->markah ?? 0),
+                'attendance_update_deadline' => $p->attendance_update_deadline?->toIso8601String(),
+                'can_update_attendance' => $p->isAttendanceUpdateOpen(),
                 'require_absence_reason' => (bool) $p->require_absence_reason,
                 'status_id' => $p->pivot->program_status_id,
                 'status_code' => $statusMap->get($p->pivot->program_status_id)?->code,
@@ -288,6 +290,10 @@ class GuruMobileApiController extends Controller
         $isAssigned = $program->gurus()->where('gurus.id', $guru->id)->exists();
         if (! $isAssigned) {
             return response()->json(['message' => 'Anda tidak ditugaskan ke program ini.'], 403);
+        }
+
+        if (! $program->isAttendanceUpdateOpen()) {
+            return response()->json(['message' => __('messages.attendance_update_expired')], 403);
         }
 
         if ($program->require_absence_reason && $selectedStatus->code === 'TIDAK_HADIR' && blank($data['absence_reason'])) {

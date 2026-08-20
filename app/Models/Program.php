@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Program extends Model
 {
+    public const ATTENDANCE_UPDATE_WINDOW_DAYS = 7;
+
     protected $fillable = [
         'kawasan_id',
         'pasti_id',
@@ -110,5 +112,17 @@ class Program extends Model
         return $this->banner_path
             ? '/uploads/' . ltrim($this->banner_path, '/')
             : null;
+    }
+
+    public function getAttendanceUpdateDeadlineAttribute(): ?Carbon
+    {
+        return $this->created_at?->copy()->addDays(self::ATTENDANCE_UPDATE_WINDOW_DAYS);
+    }
+
+    public function isAttendanceUpdateOpen(?Carbon $at = null): bool
+    {
+        $deadline = $this->attendance_update_deadline;
+
+        return $deadline !== null && ($at ?? now())->lessThanOrEqualTo($deadline);
     }
 }

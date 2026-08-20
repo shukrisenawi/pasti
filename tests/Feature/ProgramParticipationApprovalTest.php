@@ -106,6 +106,31 @@ class ProgramParticipationApprovalTest extends TestCase
             $table->timestamps();
         });
 
+        Schema::create('shirt_purchases', function (Blueprint $table): void {
+            $table->id();
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->timestamp('sent_to_n8n_at')->nullable();
+            $table->timestamp('last_broadcast_at')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('shirt_purchase_responses', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('shirt_purchase_id');
+            $table->unsignedBigInteger('guru_id');
+            $table->string('size')->nullable();
+            $table->text('notes')->nullable();
+            $table->unsignedInteger('quantity')->default(1);
+            $table->timestamp('submitted_at')->nullable();
+            $table->timestamp('paid_at')->nullable();
+            $table->unsignedBigInteger('paid_marked_by')->nullable();
+            $table->timestamp('approved_at')->nullable();
+            $table->unsignedBigInteger('approved_by')->nullable();
+            $table->timestamps();
+        });
+
         Schema::create('pasti_information_requests', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('pasti_id');
@@ -213,6 +238,8 @@ class ProgramParticipationApprovalTest extends TestCase
         Schema::dropIfExists('kpi_snapshots');
         Schema::dropIfExists('claims');
         Schema::dropIfExists('leave_notices');
+        Schema::dropIfExists('shirt_purchase_responses');
+        Schema::dropIfExists('shirt_purchases');
         Schema::dropIfExists('guru_salary_requests');
         Schema::dropIfExists('pasti_information_requests');
         Schema::dropIfExists('program_teacher');
@@ -248,6 +275,93 @@ class ProgramParticipationApprovalTest extends TestCase
 
         $response->assertRedirect(route('programs.show', $program));
         $response->assertSessionHasErrors('absence_reason');
+    }
+
+    public function test_guru_cannot_update_attendance_after_seven_days_from_program_creation(): void
+    {
+        Notification::fake();
+
+        [$program, $guruUser, $absentStatus] = $this->createProgramFixtures();
+
+        \DB::table('programs')->where('id', $program->id)->update([
+            'created_at' => now()->subDays(8),
+        ]);
+        \DB::table('program_teacher')
+            ->where('program_id', $program->id)
+            ->where('guru_id', $guruUser->guru->id)
+            ->update([
+                'program_status_id' => null,
+                'absence_reason' => null,
+                'absence_reason_status' => null,
+            ]);
+
+        $response = $this->actingAs($guruUser)
+            ->post(route('programs.teachers.status.update', [$program, $guruUser->guru->id]), [
+                'program_status_id' => $absentStatus->id,
+                'absence_reason' => 'Urusan keluarga.',
+            ]);
+
+        $response->assertForbidden();
+
+        $this->assertDatabaseHas('program_teacher', [
+            'program_id' => $program->id,
+            'guru_id' => $guruUser->guru->id,
+            'program_status_id' => null,
+            'absence_reason' => null,
+        ]);
+    }
+
+    public function test_admin_can_update_attendance_after_guru_window_ends(): void
+    {
+        Notification::fake();
+
+        [$program, $guruUser, $absentStatus, $admin] = $this->createProgramFixtures();
+
+        \DB::table('programs')->where('id', $program->id)->update([
+            'created_at' => now()->subDays(8),
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->post(route('programs.teachers.status.update', [$program, $guruUser->guru->id]), [
+                'program_status_id' => $absentStatus->id,
+                'absence_reason' => 'Urusan keluarga.',
+            ]);
+
+        $response->assertRedirect(route('programs.show', $program));
+
+        $this->assertDatabaseHas('program_teacher', [
+            'program_id' => $program->id,
+            'guru_id' => $guruUser->guru->id,
+            'program_status_id' => $absentStatus->id,
+            'absence_reason' => 'Urusan keluarga.',
+        ]);
+    }
+
+    public function test_expired_program_hides_guru_attendance_form(): void
+    {
+        Notification::fake();
+
+        [$program, $guruUser] = $this->createProgramFixtures();
+
+        \DB::table('programs')->where('id', $program->id)->update([
+            'created_at' => now()->subDays(8),
+        ]);
+        \DB::table('program_teacher')
+            ->where('program_id', $program->id)
+            ->where('guru_id', $guruUser->guru->id)
+            ->update([
+                'program_status_id' => null,
+                'absence_reason' => null,
+                'absence_reason_status' => null,
+            ]);
+
+        $response = $this->actingAs($guruUser)->get(route('programs.show', $program));
+
+        $response
+            ->assertOk()
+            ->assertSee(__('messages.attendance_update_deadline'))
+            ->assertSee(__('messages.attendance_update_expired'))
+            ->assertDontSee(route('programs.teachers.status.update', [$program, $guruUser->guru->id]), false);
     }
 
     public function test_program_show_page_can_be_rendered(): void

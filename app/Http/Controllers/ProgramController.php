@@ -167,6 +167,9 @@ class ProgramController extends Controller
             'canRequestReminder' => ($user->hasRole('master_admin') || $user->hasRole('admin')) && $pendingReminderGurus->isNotEmpty(),
             'programPendingReminderCount' => $pendingReminderGurus->count(),
             'canUpdateOwn' => $user->isOperatingAsGuru() && (bool) $operatingGuru,
+            'canUpdateAttendance' => $user->isOperatingAsGuru()
+                && (bool) $operatingGuru
+                && $program->isAttendanceUpdateOpen(),
             'currentGuruId' => $currentGuruId,
             'currentParticipation' => $currentParticipation,
             'adminPendingReviewParticipations' => $adminPendingReviewParticipations,
