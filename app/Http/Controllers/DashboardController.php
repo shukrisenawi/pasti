@@ -185,7 +185,7 @@ class DashboardController extends Controller
                     $participationQuery
                         ->whereIn('guru_id', $guruIds)
                         ->whereNotNull('program_status_id');
-                })
+                })->where('created_at', '>=', now()->subDays(Program::ATTENDANCE_UPDATE_WINDOW_DAYS))
             );
 
         if ($isGuruOnly) {

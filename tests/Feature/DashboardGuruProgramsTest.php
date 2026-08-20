@@ -445,6 +445,16 @@ class DashboardGuruProgramsTest extends TestCase
             'created_by' => $user->id,
         ]);
 
+        $expiredPendingProgram = Program::query()->create([
+            'pasti_id' => $pasti->id,
+            'title' => 'Program Pending Tamat',
+            'program_date' => now()->addDays(3)->toDateString(),
+            'created_by' => $user->id,
+        ]);
+        \DB::table('programs')->where('id', $expiredPendingProgram->id)->update([
+            'created_at' => now()->subDays(8),
+        ]);
+
         $submittedProgram = Program::query()->create([
             'pasti_id' => $pasti->id,
             'title' => 'Program Sudah Respon',
@@ -468,6 +478,13 @@ class DashboardGuruProgramsTest extends TestCase
                 'updated_at' => now(),
             ],
             [
+                'program_id' => $expiredPendingProgram->id,
+                'guru_id' => $guru->id,
+                'program_status_id' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
                 'program_id' => $submittedProgram->id,
                 'guru_id' => $guru->id,
                 'program_status_id' => $hadirStatus->id,
@@ -484,6 +501,8 @@ class DashboardGuruProgramsTest extends TestCase
             ->assertSee('Program Pending Kedua')
             ->assertSee(route('programs.teachers.status.update', [$firstPendingProgram, $guru->id]), false)
             ->assertSee(route('programs.teachers.status.update', [$secondPendingProgram, $guru->id]), false)
+            ->assertDontSee('Program Pending Tamat')
+            ->assertDontSee(route('programs.teachers.status.update', [$expiredPendingProgram, $guru->id]), false)
             ->assertDontSee(route('programs.teachers.status.update', [$submittedProgram, $guru->id]), false);
     }
 
