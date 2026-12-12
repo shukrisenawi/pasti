@@ -15,6 +15,31 @@ class GuruManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_teacher_list_shows_full_name_alongside_nickname(): void
+    {
+        Role::findOrCreate('master_admin');
+        $admin = User::factory()->create();
+        $admin->assignRole('master_admin');
+
+        $user = User::factory()->create([
+            'name' => 'Nur Aisyah Binti Abdullah',
+            'nama_samaran' => 'Cikgu Aisyah',
+        ]);
+
+        Guru::query()->create([
+            'user_id' => $user->id,
+            'name' => 'Nur Aisyah Binti Abdullah',
+            'active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('users.gurus.index', ['tab' => 'inactive']))
+            ->assertOk()
+            ->assertSee('Nama penuh:')
+            ->assertSee('Nur Aisyah Binti Abdullah', false)
+            ->assertSee('Cikgu Aisyah', false);
+    }
+
     public function test_admin_cannot_store_main_guru_without_identity_card(): void
     {
         Role::findOrCreate('master_admin');
