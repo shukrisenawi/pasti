@@ -24,6 +24,7 @@ class GuruManagementTest extends TestCase
         $user = User::factory()->create([
             'name' => 'Nur Aisyah Binti Abdullah',
             'nama_samaran' => 'Cikgu Aisyah',
+            'email' => 'aisyah@example.test',
         ]);
 
         Guru::query()->create([
@@ -37,6 +38,7 @@ class GuruManagementTest extends TestCase
             ->assertOk()
             ->assertDontSee('Nama penuh:')
             ->assertSee('Nur Aisyah Binti Abdullah', false)
+            ->assertSee('aisyah@example.test')
             ->assertSee('Cikgu Aisyah', false);
     }
 

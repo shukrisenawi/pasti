@@ -65,6 +65,7 @@
 
                     <div class="mt-4 space-y-1.5 text-sm text-slate-600">
                         <p class="break-words">{{ $guru->name ?? $guru->user?->name ?? '-' }}</p>
+                        <p class="break-words"><span class="font-semibold text-slate-700">{{ __('messages.email') }}:</span> {{ $guru->email ?? $guru->user?->email ?? '-' }}</p>
                         <p><span class="font-semibold text-slate-700">{{ __('messages.phone') }}:</span> {{ $guru->phone ?? '-' }}</p>
                         <p>
                             <span class="font-semibold text-slate-700">{{ __('messages.status') }}:</span>
