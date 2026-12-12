@@ -287,6 +287,20 @@ class PastiReportTest extends TestCase
         $this->assertStringContainsString('data-selectable-row', $template);
     }
 
+    public function test_salary_report_text_has_accessible_copy_controls(): void
+    {
+        $template = file_get_contents(resource_path('views/pasti-reports/index.blade.php'));
+        $component = file_get_contents(resource_path('views/components/copy-text.blade.php'));
+        $script = file_get_contents(resource_path('js/app.js'));
+
+        $this->assertSame(8, substr_count($template, '<x-copy-text'));
+        $this->assertStringContainsString('data-copy-status role="status"', $template);
+        $this->assertStringContainsString('type="button" data-copy-text', $component);
+        $this->assertStringContainsString('navigator.clipboard.writeText(text)', $script);
+        $this->assertStringContainsString("document.execCommand('copy')", $script);
+        $this->assertStringContainsString('Tidak dapat menyalin teks.', $script);
+    }
+
     public function test_pasti_report_row_click_uses_visual_highlight_only(): void
     {
         $script = file_get_contents(resource_path('js/app.js'));

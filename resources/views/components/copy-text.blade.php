@@ -1,0 +1,1 @@
+<button type="button" data-copy-text title="Klik untuk salin" {{ $attributes->class(['cursor-copy rounded-sm text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary']) }}>{{ $slot }}</button>

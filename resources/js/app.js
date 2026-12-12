@@ -5,6 +5,36 @@ import { balloons } from 'balloons-js';
 window.balloons = balloons;
 
 const REQUIRED_FIELD_SELECTOR = 'input[required], select[required], textarea[required]';
+document.addEventListener('click', async (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-copy-text]') : null;
+    if (!button) return;
+
+    const text = button.innerText.trim();
+    const status = document.querySelector('[data-copy-status]');
+
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            const input = document.createElement('textarea');
+            input.value = text;
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            try {
+                input.select();
+                if (!document.execCommand('copy')) throw new Error('Copy failed');
+            } finally {
+                input.remove();
+                button.focus({ preventScroll: true });
+            }
+        }
+        if (status) status.textContent = 'Teks berjaya disalin.';
+    } catch {
+        if (status) status.textContent = 'Tidak dapat menyalin teks. Sila salin secara manual.';
+    }
+});
+
 const GENERATED_ASTERISK_ATTR = 'data-generated-required-asterisk';
 const GENERATED_ASTERISK_SELECTOR = `.required-asterisk[${GENERATED_ASTERISK_ATTR}="true"]`;
 

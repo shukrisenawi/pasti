@@ -123,7 +123,8 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <p class="text-[11px] font-black uppercase tracking-[0.18em] text-primary">Elaun Guru</p>
-                        <p class="text-sm text-slate-500">Susunan padat untuk semakan pantas status guru, PASTI dan nilai elaun.</p>
+                        <p class="text-sm text-slate-500">Klik teks dalam jadual untuk salin status guru, maklumat PASTI atau nilai elaun.</p>
+                        <p data-copy-status role="status" aria-live="polite" class="text-sm text-slate-500"></p>
                     </div>
                     <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600">
                         {{ $reports->total() }} Guru
@@ -153,26 +154,26 @@
                                 class="align-middle odd:bg-white even:bg-slate-50/55 hover:bg-primary/5 cursor-pointer transition duration-150"
                             >
                                 <td class="border-b border-slate-100 px-4 py-3">
-                                    <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.08em] {{ $report->is_assistant ? 'bg-amber-100 text-amber-700' : ($report->active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700') }}">
+                                    <x-copy-text class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.08em] {{ $report->is_assistant ? 'bg-amber-100 text-amber-700' : ($report->active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700') }}">
                                         {{ $report->is_assistant ? 'PEMBANTU' : ($report->active ? 'Guru' : 'Berhenti') }}
-                                    </span>
+                                    </x-copy-text>
                                 </td>
                                 <td class="border-b border-slate-100 px-4 py-3">
                                     <div class="min-w-[180px]">
-                                        <p class="font-bold uppercase tracking-[0.08em] text-slate-800">{{ $report->name ?: '-' }}</p>
-                                        <p class="text-[11px] text-slate-500">{{ $report->pasti?->name ?: '-' }}</p>
+                                        <p class="font-bold uppercase tracking-[0.08em] text-slate-800"><x-copy-text>{{ $report->name ?: '-' }}</x-copy-text></p>
+                                        <p class="text-[11px] text-slate-500"><x-copy-text>{{ $report->pasti?->name ?: '-' }}</x-copy-text></p>
                                     </div>
                                 </td>
-                                <td class="border-b border-slate-100 px-4 py-3 font-medium">{{ mb_strtoupper((string) ($report->kad_pengenalan ?: '-')) }}</td>
-                                <td class="border-b border-slate-100 px-4 py-3 font-medium">{{ mb_strtoupper((string) ($report->phone ?: '-')) }}</td>
+                                <td class="border-b border-slate-100 px-4 py-3 font-medium"><x-copy-text>{{ mb_strtoupper((string) ($report->kad_pengenalan ?: '-')) }}</x-copy-text></td>
+                                <td class="border-b border-slate-100 px-4 py-3 font-medium"><x-copy-text>{{ mb_strtoupper((string) ($report->phone ?: '-')) }}</x-copy-text></td>
                                 <td data-field="gaji" data-state="{{ $salaryStates['gaji'] ?? 'unchanged' }}" class="border-b border-slate-100 px-4 py-3 text-right font-black {{ $stateClasses[$salaryStates['gaji'] ?? 'unchanged'] ?? $stateClasses['unchanged'] }}">
-                                    {{ filled($report->is_assistant ? $report->elaun : $latestSalary?->gaji) ? 'RM ' . number_format((float) ($report->is_assistant ? $report->elaun : $latestSalary?->gaji), 2) : '-' }}
+                                    <x-copy-text>{{ filled($report->is_assistant ? $report->elaun : $latestSalary?->gaji) ? 'RM ' . number_format((float) ($report->is_assistant ? $report->elaun : $latestSalary?->gaji), 2) : '-' }}</x-copy-text>
                                 </td>
                                 <td data-field="elaun_transit" data-state="{{ $salaryStates['elaun_transit'] ?? 'unchanged' }}" class="border-b border-slate-100 px-4 py-3 text-right font-black {{ $stateClasses[$salaryStates['elaun_transit'] ?? 'unchanged'] ?? $stateClasses['unchanged'] }}">
-                                    {{ filled($report->is_assistant ? $report->elaun_transit : ($latestSalary?->elaun_transit ?? $latestSalary?->elaun)) ? 'RM ' . number_format((float) ($report->is_assistant ? $report->elaun_transit : ($latestSalary?->elaun_transit ?? $latestSalary?->elaun)), 2) : '-' }}
+                                    <x-copy-text>{{ filled($report->is_assistant ? $report->elaun_transit : ($latestSalary?->elaun_transit ?? $latestSalary?->elaun)) ? 'RM ' . number_format((float) ($report->is_assistant ? $report->elaun_transit : ($latestSalary?->elaun_transit ?? $latestSalary?->elaun)), 2) : '-' }}</x-copy-text>
                                 </td>
                                 <td data-field="elaun_lain" data-state="{{ $salaryStates['elaun_lain'] ?? 'unchanged' }}" class="border-b border-slate-100 px-4 py-3 text-right font-black {{ $stateClasses[$salaryStates['elaun_lain'] ?? 'unchanged'] ?? $stateClasses['unchanged'] }}">
-                                    {{ filled($report->is_assistant ? $report->elaun_lain : $latestSalary?->elaun_lain) ? 'RM ' . number_format((float) ($report->is_assistant ? $report->elaun_lain : $latestSalary?->elaun_lain), 2) : '-' }}
+                                    <x-copy-text>{{ filled($report->is_assistant ? $report->elaun_lain : $latestSalary?->elaun_lain) ? 'RM ' . number_format((float) ($report->is_assistant ? $report->elaun_lain : $latestSalary?->elaun_lain), 2) : '-' }}</x-copy-text>
                                 </td>
                             </tr>
                         @empty
