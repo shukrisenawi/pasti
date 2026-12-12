@@ -7,7 +7,6 @@ use App\Models\GuruSalaryRequest;
 use App\Models\Pasti;
 use App\Models\PastiInformationRequest;
 use App\Models\User;
-use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
@@ -28,6 +27,7 @@ class PastiReportController extends Controller
             ->whereRaw('lower(coalesce(gurus.name, \'\')) <> ?', ['test'])
             ->with([
                 'pasti',
+                'user',
                 'latestSalaryRequest',
                 'latestCompletedSalaryRequest',
                 'salaryRequests' => fn ($query) => $query

@@ -293,7 +293,7 @@ class PastiReportTest extends TestCase
         $component = file_get_contents(resource_path('views/components/copy-text.blade.php'));
         $script = file_get_contents(resource_path('js/app.js'));
 
-        $this->assertSame(8, substr_count($template, '<x-copy-text'));
+        $this->assertSame(10, substr_count($template, '<x-copy-text'));
         $this->assertStringContainsString('data-copy-status role="status"', $template);
         $this->assertStringContainsString('type="button" data-copy-text', $component);
         $this->assertStringContainsString('data-copy-indicator hidden', $component);
@@ -378,7 +378,7 @@ class PastiReportTest extends TestCase
         $user = User::query()->create([
             'name' => 'Admin Ujian',
             'nama_samaran' => 'Admin Ujian',
-            'email' => uniqid('admin', true) . '@example.test',
+            'email' => uniqid('admin', true).'@example.test',
         ]);
 
         $roleId = (int) \DB::table('roles')->where('name', $roleName)->value('id');
@@ -401,12 +401,11 @@ class PastiReportTest extends TestCase
         ?float $elaun = null,
         ?float $elaunTransit = null,
         ?float $elaunLain = null
-    ): Guru
-    {
+    ): Guru {
         return Guru::query()->create([
             'pasti_id' => $pasti->id,
             'name' => $name,
-            'email' => strtolower(str_replace(' ', '', $name)) . uniqid() . '@example.test',
+            'email' => strtolower(str_replace(' ', '', $name)).uniqid().'@example.test',
             'kad_pengenalan' => $kadPengenalan,
             'phone' => $phone,
             'elaun' => $elaun,

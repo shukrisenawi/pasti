@@ -44,6 +44,26 @@
                 </div>
             </div>
 
+            <section class="space-y-4">
+                <h3 class="font-bold text-slate-800">Maklumat Setiap Guru</h3>
+                <p class="text-sm text-slate-500">Lengkapkan e-mel dan alamat rumah setiap guru aktif. E-mel ini untuk maklumat hubungan, bukan perubahan e-mel log masuk.</p>
+                @foreach($gurus as $guru)
+                    <fieldset class="rounded-xl border border-slate-200 p-4 space-y-3">
+                        <legend class="px-2 font-semibold">{{ $guru->name }}</legend>
+                        <div>
+                            <label for="guru-email-{{ $guru->id }}" class="label-base">E-mel</label>
+                            <input id="guru-email-{{ $guru->id }}" type="email" name="gurus[{{ $guru->id }}][email]" value="{{ old('gurus.'.$guru->id.'.email', $guru->email ?: $guru->user?->email) }}" maxlength="255" class="input-base" required>
+                            @error('gurus.'.$guru->id.'.email') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="guru-address-{{ $guru->id }}" class="label-base">Alamat Rumah</label>
+                            <textarea id="guru-address-{{ $guru->id }}" name="gurus[{{ $guru->id }}][home_address]" rows="3" maxlength="2000" class="input-base" required>{{ old('gurus.'.$guru->id.'.home_address', $guru->home_address) }}</textarea>
+                            @error('gurus.'.$guru->id.'.home_address') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                    </fieldset>
+                @endforeach
+            </section>
+
             <div class="flex gap-2">
                 <button class="btn btn-primary">{{ __('messages.save') }}</button>
                 <a href="{{ route('pasti-information.index') }}" class="btn btn-outline">{{ __('messages.cancel') }}</a>

@@ -140,6 +140,8 @@
                             <th class="border-b border-slate-200 px-4 py-3 text-left">Nama Guru</th>
                             <th class="border-b border-slate-200 px-4 py-3 text-left">No Kad Pengenalan</th>
                             <th class="border-b border-slate-200 px-4 py-3 text-left">No HP</th>
+                            <th class="border-b border-slate-200 px-4 py-3 text-left">E-mel</th>
+                            <th class="border-b border-slate-200 px-4 py-3 text-left">Alamat Rumah</th>
                             <th class="border-b border-slate-200 px-4 py-3 text-right">Elaun</th>
                             <th class="border-b border-slate-200 px-4 py-3 text-right">Elaun Transit</th>
                             <th class="border-b border-slate-200 px-4 py-3 text-right">Elaun Lain</th>
@@ -166,6 +168,8 @@
                                 </td>
                                 <td class="border-b border-slate-100 px-4 py-3 font-medium"><x-copy-text>{{ mb_strtoupper((string) ($report->kad_pengenalan ?: '-')) }}</x-copy-text></td>
                                 <td class="border-b border-slate-100 px-4 py-3 font-medium"><x-copy-text>{{ mb_strtoupper((string) ($report->phone ?: '-')) }}</x-copy-text></td>
+                                <td class="border-b border-slate-100 px-4 py-3"><x-copy-text>{{ $report->email ?: $report->user?->email ?: '-' }}</x-copy-text></td>
+                                <td class="border-b border-slate-100 px-4 py-3 whitespace-pre-line min-w-[220px]"><x-copy-text>{{ $report->home_address ?: '-' }}</x-copy-text></td>
                                 <td data-field="gaji" data-state="{{ $salaryStates['gaji'] ?? 'unchanged' }}" class="border-b border-slate-100 px-4 py-3 text-right font-black {{ $stateClasses[$salaryStates['gaji'] ?? 'unchanged'] ?? $stateClasses['unchanged'] }}">
                                     <x-copy-text>{{ filled($report->is_assistant ? $report->elaun : $latestSalary?->gaji) ? 'RM ' . number_format((float) ($report->is_assistant ? $report->elaun : $latestSalary?->gaji), 2) : '-' }}</x-copy-text>
                                 </td>
@@ -178,7 +182,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-4 py-10 text-center text-slate-400">-</td>
+                                <td colspan="9" class="px-4 py-10 text-center text-slate-400">-</td>
                             </tr>
                         @endforelse
                     </tbody>

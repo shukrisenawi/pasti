@@ -11,6 +11,7 @@ use App\Services\N8nWebhookService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
 
@@ -18,8 +19,7 @@ class PastiInformationController extends Controller
 {
     public function __construct(
         private readonly N8nWebhookService $n8nWebhookService,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
@@ -107,7 +107,7 @@ class PastiInformationController extends Controller
 
         $senaraiPasti = $pendingPastis
             ->values()
-            ->map(fn (Pasti $pasti, int $index) => ($index + 1) . '- ' . $pasti->name)
+            ->map(fn (Pasti $pasti, int $index) => ($index + 1).'- '.$pasti->name)
             ->implode("\n");
 
         $this->n8nWebhookService->sendByTemplate(
@@ -133,6 +133,7 @@ class PastiInformationController extends Controller
 
         return view('pasti-information.form', [
             'infoRequest' => $pastiInformationRequest->load('pasti'),
+            'gurus' => $pastiInformationRequest->pasti->gurus()->with('user')->where('active', true)->orderBy('name')->get(),
         ]);
     }
 
@@ -142,7 +143,15 @@ class PastiInformationController extends Controller
         abort_unless($user->isOperatingAsGuru(), 403);
         $this->ensureGuruCanFill($user, $pastiInformationRequest);
 
+        $gurus = $pastiInformationRequest->pasti->gurus()->where('active', true)->get();
+        $guruRules = [];
+        foreach ($gurus as $guru) {
+            $guruRules["gurus.{$guru->id}.email"] = ['required', 'email', 'max:255'];
+            $guruRules["gurus.{$guru->id}.home_address"] = ['required', 'string', 'max:2000'];
+        }
+
         $data = $request->validate([
+            ...$guruRules,
             'jumlah_guru' => ['required', 'integer', 'min:0'],
             'jumlah_pembantu_guru' => ['required', 'integer', 'min:0'],
             'murid_lelaki_4_tahun' => ['required', 'integer', 'min:0'],
@@ -153,14 +162,30 @@ class PastiInformationController extends Controller
             'murid_perempuan_6_tahun' => ['required', 'integer', 'min:0'],
         ]);
 
-        $affectedRows = PastiInformationRequest::query()
-            ->whereKey($pastiInformationRequest->id)
-            ->whereNull('completed_at')
-            ->update([
-                ...$data,
-                'completed_by' => $user->id,
-                'completed_at' => now(),
-            ]);
+        $guruData = $data['gurus'] ?? [];
+        unset($data['gurus']);
+
+        $affectedRows = DB::transaction(function () use ($pastiInformationRequest, $data, $user, $gurus, $guruData): int {
+            $affectedRows = PastiInformationRequest::query()
+                ->whereKey($pastiInformationRequest->id)
+                ->whereNull('completed_at')
+                ->update([
+                    ...$data,
+                    'completed_by' => $user->id,
+                    'completed_at' => now(),
+                ]);
+
+            if ($affectedRows > 0) {
+                foreach ($gurus as $guru) {
+                    $guru->update([
+                        'email' => $guruData[$guru->id]['email'],
+                        'home_address' => $guruData[$guru->id]['home_address'],
+                    ]);
+                }
+            }
+
+            return $affectedRows;
+        });
 
         if ($affectedRows === 0) {
             return redirect()

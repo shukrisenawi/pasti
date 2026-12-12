@@ -90,6 +90,21 @@
                         @endif
                     </div>
 
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="min-w-full text-sm text-left">
+                            <thead><tr><th class="p-2">Guru</th><th class="p-2">E-mel</th><th class="p-2">Alamat Rumah</th></tr></thead>
+                            <tbody>
+                                @foreach($pasti->gurus as $guru)
+                                    <tr class="border-t border-slate-100">
+                                        <td class="p-2">{{ $guru->name ?: $guru->user?->name ?: '-' }}</td>
+                                        <td class="p-2 break-words">{{ $guru->email ?: $guru->user?->email ?: '-' }}</td>
+                                        <td class="p-2 whitespace-pre-line">{{ $guru->home_address ?: '-' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
                     <div class="mt-4 flex flex-wrap gap-2">
                         @if($canGuruFill)
                             <a href="{{ route('pasti-information.edit', $latestRequest) }}" wire:navigate class="btn btn-primary btn-sm">

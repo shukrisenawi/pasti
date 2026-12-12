@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\EnsureGuruWebOnboardingCompleted;
 use App\Http\Controllers\PastiInformationController;
+use App\Http\Middleware\EnsureGuruWebOnboardingCompleted;
 use App\Livewire\PastiInformationIndex;
 use App\Models\Guru;
 use App\Models\Kawasan;
@@ -14,6 +14,7 @@ use App\Services\N8nWebhookService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -54,6 +55,10 @@ class PastiInformationPaginationTest extends TestCase
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('pasti_id')->nullable();
+            $table->string('name')->nullable();
+            $table->string('email')->nullable();
+            $table->text('home_address')->nullable();
+            $table->boolean('active')->default(false);
             $table->timestamps();
         });
 
@@ -396,7 +401,7 @@ class PastiInformationPaginationTest extends TestCase
 
         $this->app->instance(N8nWebhookService::class, $webhookService);
 
-        $request = Request::create('/maklumat-pasti/' . $payload['request']->id . '/isi', 'POST', [
+        $request = Request::create('/maklumat-pasti/'.$payload['request']->id.'/isi', 'POST', [
             'jumlah_guru' => 3,
             'jumlah_pembantu_guru' => 1,
             'murid_lelaki_4_tahun' => 5,
@@ -424,7 +429,7 @@ class PastiInformationPaginationTest extends TestCase
 
         $this->app->instance(N8nWebhookService::class, $webhookService);
 
-        $request = Request::create('/maklumat-pasti/' . $payload['request']->id . '/isi', 'POST', [
+        $request = Request::create('/maklumat-pasti/'.$payload['request']->id.'/isi', 'POST', [
             'jumlah_guru' => 3,
             'jumlah_pembantu_guru' => 1,
             'murid_lelaki_4_tahun' => 5,
@@ -440,6 +445,65 @@ class PastiInformationPaginationTest extends TestCase
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame('Data berjaya disimpan.', $response->getSession()->get('status'));
+    }
+
+    public function test_response_saves_contact_details_for_each_active_guru_only(): void
+    {
+        $payload = $this->seedPastisForAutoThanksWithAnotherRealPastiWithoutRequest();
+        $guru = $payload['user']->guru;
+        $guru->update(['active' => true, 'name' => 'Guru Hubungan']);
+        $second = Guru::create(['pasti_id' => $guru->pasti_id, 'name' => 'Guru Kedua', 'active' => true]);
+        $outsider = Guru::where('pasti_id', '!=', $guru->pasti_id)->firstOrFail();
+        $data = array_fill_keys([
+            'jumlah_guru', 'jumlah_pembantu_guru', 'murid_lelaki_4_tahun',
+            'murid_perempuan_4_tahun', 'murid_lelaki_5_tahun', 'murid_perempuan_5_tahun',
+            'murid_lelaki_6_tahun', 'murid_perempuan_6_tahun',
+        ], 1);
+        $data['gurus'] = [
+            $guru->id => ['email' => 'hubungan@example.test', 'home_address' => '1 Jalan Ujian'],
+            $second->id => ['email' => 'kedua@example.test', 'home_address' => '2 Jalan Ujian'],
+            $outsider->id => ['email' => 'ubah@example.test', 'home_address' => 'Tidak dibenarkan'],
+        ];
+        $this->app->instance(N8nWebhookService::class, \Mockery::mock(N8nWebhookService::class));
+        $request = Request::create('/maklumat-pasti/'.$payload['request']->id.'/isi', 'POST', $data);
+        $request->setUserResolver(fn (): User => $payload['user']);
+
+        app(PastiInformationController::class)->update($request, $payload['request']);
+
+        $this->assertSame('hubungan@example.test', $guru->fresh()->email);
+        $this->assertSame('2 Jalan Ujian', $second->fresh()->home_address);
+        $this->assertNull($outsider->fresh()->home_address);
+        $this->assertNotNull($payload['request']->fresh()->completed_at);
+        $this->assertNotSame('hubungan@example.test', $payload['user']->fresh()->email);
+
+        $data['gurus'][$guru->id]['home_address'] = 'Perubahan selepas selesai';
+        $request = Request::create('/maklumat-pasti/'.$payload['request']->id.'/isi', 'POST', $data);
+        $request->setUserResolver(fn (): User => $payload['user']);
+        app(PastiInformationController::class)->update($request, $payload['request']);
+        $this->assertSame('1 Jalan Ujian', $guru->fresh()->home_address);
+    }
+
+    public function test_response_requires_valid_contact_details_for_every_active_guru(): void
+    {
+        $payload = $this->seedPastisForAutoThanksWithAnotherRealPastiWithoutRequest();
+        $guru = $payload['user']->guru;
+        $guru->update(['active' => true]);
+        $second = Guru::create(['pasti_id' => $guru->pasti_id, 'active' => true]);
+        $request = Request::create('/maklumat-pasti/'.$payload['request']->id.'/isi', 'POST', [
+            'gurus' => [$guru->id => ['email' => 'tidak-sah', 'home_address' => '']],
+        ]);
+        $request->setUserResolver(fn (): User => $payload['user']);
+
+        try {
+            app(PastiInformationController::class)->update($request, $payload['request']);
+            $this->fail('Respons tidak lengkap sepatutnya ditolak.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey("gurus.{$guru->id}.email", $exception->errors());
+            $this->assertArrayHasKey("gurus.{$guru->id}.home_address", $exception->errors());
+            $this->assertArrayHasKey("gurus.{$second->id}.email", $exception->errors());
+            $this->assertNull($payload['request']->fresh()->completed_at);
+            $this->assertNull($guru->fresh()->home_address);
+        }
     }
 
     private function attachRole(User $user, string $roleName): void
@@ -528,7 +592,7 @@ class PastiInformationPaginationTest extends TestCase
         $testUser = User::query()->create([
             'name' => 'Test',
             'nama_samaran' => 'Test',
-            'email' => 'test' . uniqid() . '@example.test',
+            'email' => 'test'.uniqid().'@example.test',
         ]);
         $this->attachRole($testUser, 'guru');
 
@@ -563,7 +627,7 @@ class PastiInformationPaginationTest extends TestCase
         $realUser = User::query()->create([
             'name' => 'Guru Sebenar',
             'nama_samaran' => 'Guru Sebenar',
-            'email' => 'gurusebenar' . uniqid() . '@example.test',
+            'email' => 'gurusebenar'.uniqid().'@example.test',
         ]);
         $this->attachRole($realUser, 'guru');
         Guru::query()->create([
@@ -574,7 +638,7 @@ class PastiInformationPaginationTest extends TestCase
         $testUser = User::query()->create([
             'name' => 'Test',
             'nama_samaran' => 'Test',
-            'email' => 'test' . uniqid() . '@example.test',
+            'email' => 'test'.uniqid().'@example.test',
         ]);
         $this->attachRole($testUser, 'guru');
         Guru::query()->create([
@@ -680,7 +744,7 @@ class PastiInformationPaginationTest extends TestCase
         $extraUser = User::query()->create([
             'name' => 'Guru Belum Diminta',
             'nama_samaran' => 'Guru Belum Diminta',
-            'email' => 'belumdiminta' . uniqid() . '@example.test',
+            'email' => 'belumdiminta'.uniqid().'@example.test',
         ]);
         $this->attachRole($extraUser, 'guru');
 

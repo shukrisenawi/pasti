@@ -5,9 +5,9 @@ namespace App\Livewire;
 use App\Models\Pasti;
 use App\Models\PastiInformationRequest;
 use App\Models\User;
-use Livewire\Attributes\Url;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -108,10 +108,10 @@ class PastiInformationIndex extends Component
                     ->whereColumn('pasti_information_requests.pasti_id', 'pastis.id'),
                 'latest_request_id'
             )
-            ->with(['kawasan', 'latestInformationRequest'])
+            ->with(['kawasan', 'latestInformationRequest', 'gurus.user'])
             ->when(
                 trim($this->search) !== '',
-                fn (Builder $query) => $query->where('name', 'like', '%' . trim($this->search) . '%')
+                fn (Builder $query) => $query->where('name', 'like', '%'.trim($this->search).'%')
             );
 
         if ($this->activeTab === 'responded') {
