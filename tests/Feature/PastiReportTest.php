@@ -287,6 +287,18 @@ class PastiReportTest extends TestCase
         $this->assertStringContainsString('data-selectable-row', $template);
     }
 
+    public function test_salary_report_places_contact_details_under_teacher_name(): void
+    {
+        $template = file_get_contents(resource_path('views/pasti-reports/index.blade.php'));
+
+        $this->assertMatchesRegularExpression('/\$report->name.*?\$report->pasti.*?data-guru-email.*?data-guru-home-address.*?<\/td>/s', $template);
+        $this->assertStringContainsString('data-guru-email class="text-[11px] text-slate-500"', $template);
+        $this->assertStringContainsString('data-guru-home-address class="text-[11px] text-slate-500 whitespace-pre-line"', $template);
+        $this->assertStringNotContainsString('text-left">E-mel</th>', $template);
+        $this->assertStringNotContainsString('text-left">Alamat Rumah</th>', $template);
+        $this->assertStringContainsString('colspan="7"', $template);
+    }
+
     public function test_salary_report_text_has_accessible_copy_controls(): void
     {
         $template = file_get_contents(resource_path('views/pasti-reports/index.blade.php'));
