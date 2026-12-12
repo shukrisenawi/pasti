@@ -35,7 +35,7 @@ class GuruManagementTest extends TestCase
         $this->actingAs($admin)
             ->get(route('users.gurus.index', ['tab' => 'inactive']))
             ->assertOk()
-            ->assertSee('Nama penuh:')
+            ->assertDontSee('Nama penuh:')
             ->assertSee('Nur Aisyah Binti Abdullah', false)
             ->assertSee('Cikgu Aisyah', false);
     }

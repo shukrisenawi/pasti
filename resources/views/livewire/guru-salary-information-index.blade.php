@@ -58,7 +58,7 @@
                         <x-avatar :guru="$guru" size="h-10 w-10" rounded="rounded-lg" />
                         <div class="min-w-0">
                             <h3 class="truncate text-sm font-extrabold text-slate-800">{{ $guru->display_name }}</h3>
-                            <p class="break-words text-xs text-slate-600"><span class="font-semibold">Nama penuh:</span> {{ $guru->name ?? $guru->user?->name ?? '-' }}</p>
+                            <p class="break-words text-xs text-slate-600">{{ $guru->name ?? $guru->user?->name ?? '-' }}</p>
                             <p class="truncate text-xs text-slate-500">{{ __('messages.pasti') }}: {{ $guru->pasti?->name ?? '-' }}</p>
                         </div>
                     </div>
