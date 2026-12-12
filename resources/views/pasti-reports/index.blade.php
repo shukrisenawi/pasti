@@ -160,7 +160,7 @@
                                 </td>
                                 <td class="border-b border-slate-100 px-4 py-3">
                                     <div class="min-w-[180px]">
-                                        <p class="font-bold uppercase tracking-[0.08em] text-slate-800"><x-copy-text>{{ $report->name ?: '-' }}</x-copy-text></p>
+                                        <p class="font-bold uppercase tracking-[0.08em] text-slate-800"><x-copy-text>{{ mb_strtoupper((string) ($report->name ?: '-')) }}</x-copy-text></p>
                                         <p class="text-[11px] text-slate-500"><x-copy-text>{{ $report->pasti?->name ?: '-' }}</x-copy-text></p>
                                     </div>
                                 </td>
