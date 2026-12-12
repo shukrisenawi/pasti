@@ -149,6 +149,12 @@
                         @forelse($reports as $report)
                             @php($latestSalary = $report->latestCompletedSalaryRequest)
                             @php($salaryStates = $report->salary_report_states ?? [])
+                            @php
+                                $phoneDigits = preg_replace('/\D/', '', (string) $report->phone);
+                                $formattedPhone = strlen($phoneDigits) > 3
+                                    ? substr($phoneDigits, 0, 3).'-'.substr($phoneDigits, 3)
+                                    : ($phoneDigits ?: '-');
+                            @endphp
                             <tr
                                 data-selectable-row
                                 class="align-middle odd:bg-white even:bg-slate-50/55 hover:bg-primary/5 cursor-pointer transition duration-150"
@@ -167,7 +173,7 @@
                                     </div>
                                 </td>
                                 <td class="border-b border-slate-100 px-4 py-3 font-medium"><x-copy-text>{{ mb_strtoupper((string) ($report->kad_pengenalan ?: '-')) }}</x-copy-text></td>
-                                <td class="border-b border-slate-100 px-4 py-3 font-medium"><x-copy-text>{{ mb_strtoupper((string) ($report->phone ?: '-')) }}</x-copy-text></td>
+                                <td class="border-b border-slate-100 px-4 py-3 font-medium"><x-copy-text>{{ $formattedPhone }}</x-copy-text></td>
                                 <td data-field="gaji" data-state="{{ $salaryStates['gaji'] ?? 'unchanged' }}" class="border-b border-slate-100 px-4 py-3 text-right font-black {{ $stateClasses[$salaryStates['gaji'] ?? 'unchanged'] ?? $stateClasses['unchanged'] }}">
                                     <x-copy-text>{{ filled($report->is_assistant ? $report->elaun : $latestSalary?->gaji) ? 'RM ' . number_format((float) ($report->is_assistant ? $report->elaun : $latestSalary?->gaji), 2) : '-' }}</x-copy-text>
                                 </td>

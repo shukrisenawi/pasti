@@ -299,6 +299,15 @@ class PastiReportTest extends TestCase
         $this->assertStringContainsString('colspan="7"', $template);
     }
 
+    public function test_salary_report_formats_phone_with_a_hyphen_after_three_digits(): void
+    {
+        $template = file_get_contents(resource_path('views/pasti-reports/index.blade.php'));
+
+        $this->assertStringContainsString("preg_replace('/\\D/', '', (string) \$report->phone)", $template);
+        $this->assertStringContainsString("substr(\$phoneDigits, 0, 3).'-'.substr(\$phoneDigits, 3)", $template);
+        $this->assertStringContainsString('<x-copy-text>{{ $formattedPhone }}</x-copy-text>', $template);
+    }
+
     public function test_salary_report_text_has_accessible_copy_controls(): void
     {
         $template = file_get_contents(resource_path('views/pasti-reports/index.blade.php'));
