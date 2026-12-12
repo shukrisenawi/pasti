@@ -296,6 +296,10 @@ class PastiReportTest extends TestCase
         $this->assertSame(8, substr_count($template, '<x-copy-text'));
         $this->assertStringContainsString('data-copy-status role="status"', $template);
         $this->assertStringContainsString('type="button" data-copy-text', $component);
+        $this->assertStringContainsString('data-copy-indicator hidden', $component);
+        $this->assertStringContainsString('✓ Disalin', $component);
+        $this->assertStringContainsString("querySelector('[data-copy-value]').innerText.trim()", $script);
+        $this->assertStringContainsString("querySelector('[data-copy-indicator]').hidden = false", $script);
         $this->assertStringContainsString('navigator.clipboard.writeText(text)', $script);
         $this->assertStringContainsString("document.execCommand('copy')", $script);
         $this->assertStringContainsString('Tidak dapat menyalin teks.', $script);

@@ -9,7 +9,7 @@ document.addEventListener('click', async (event) => {
     const button = event.target instanceof Element ? event.target.closest('[data-copy-text]') : null;
     if (!button) return;
 
-    const text = button.innerText.trim();
+    const text = button.querySelector('[data-copy-value]').innerText.trim();
     const status = document.querySelector('[data-copy-status]');
 
     try {
@@ -29,6 +29,8 @@ document.addEventListener('click', async (event) => {
                 button.focus({ preventScroll: true });
             }
         }
+        button.querySelector('[data-copy-indicator]').hidden = false;
+        button.title = 'Disalin. Klik untuk salin semula';
         if (status) status.textContent = 'Teks berjaya disalin.';
     } catch {
         if (status) status.textContent = 'Tidak dapat menyalin teks. Sila salin secara manual.';
