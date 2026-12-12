@@ -8,6 +8,7 @@ use App\Models\Pasti;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -306,6 +307,39 @@ class PastiReportTest extends TestCase
         $this->assertStringContainsString("preg_replace('/\\D/', '', (string) \$report->phone)", $template);
         $this->assertStringContainsString("substr(\$phoneDigits, 0, 3).'-'.substr(\$phoneDigits, 3)", $template);
         $this->assertStringContainsString('<x-copy-text>{{ $formattedPhone }}</x-copy-text>', $template);
+    }
+
+    public function test_report_tables_render_with_and_without_teacher_records(): void
+    {
+        $admin = $this->createAdmin('master_admin');
+        $this->setAuthenticatedUser($admin);
+        // Render the real report content without the unrelated application navigation.
+        $template = file_get_contents(resource_path('views/pasti-reports/index.blade.php'));
+        $template = str_replace(['<x-app-layout>', '</x-app-layout>'], '', $template);
+        $template = preg_replace('/<x-slot name="header">.*?<\/x-slot>/s', '', $template);
+
+        foreach ([false, true] as $hasGuru) {
+            if ($hasGuru) {
+                $pasti = Pasti::create(['name' => 'PASTI Render']);
+                $this->createGuru($pasti, 'Guru Render', true, '900101-01-1234', '01112345678');
+                $this->createGuru($pasti, 'Guru Telefon Lama', true, '900101-01-1235', '012-3456789');
+                $this->createGuru($pasti, 'Guru Tanpa Telefon', true, '900101-01-1236', '');
+            }
+
+            foreach (['maklumat-pasti', 'elaun-guru'] as $tab) {
+                $data = app(PastiReportController::class)->index()->getData();
+                $data['activeTab'] = $tab;
+                $html = Blade::render($template, $data);
+                $this->assertStringNotContainsString('@forelse', $html);
+                $this->assertStringNotContainsString('@php', $html);
+                if ($hasGuru && $tab === 'elaun-guru') {
+                    $this->assertStringContainsString('GURU RENDER', $html);
+                    $this->assertStringContainsString('011-12345678', $html);
+                    $this->assertStringContainsString('012-3456789', $html);
+                    $this->assertStringContainsString('GURU TANPA TELEFON', $html);
+                }
+            }
+        }
     }
 
     public function test_salary_report_text_has_accessible_copy_controls(): void

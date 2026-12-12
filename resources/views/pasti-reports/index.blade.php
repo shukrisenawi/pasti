@@ -81,8 +81,10 @@
                     </thead>
                     <tbody class="bg-white text-slate-700">
                         @forelse($pastiReports as $pastiReport)
-                            @php($latestInfo = $pastiReport->latestCompletedInformationRequest)
-                            @php($fieldStates = $pastiReport->report_field_states ?? [])
+                            @php
+                                $latestInfo = $pastiReport->latestCompletedInformationRequest;
+                                $fieldStates = $pastiReport->report_field_states ?? [];
+                            @endphp
                             <tr
                                 data-selectable-row
                                 class="align-middle odd:bg-white even:bg-slate-50/55 hover:bg-primary/5 cursor-pointer transition duration-150"
@@ -147,9 +149,9 @@
                     </thead>
                     <tbody class="bg-white text-slate-700">
                         @forelse($reports as $report)
-                            @php($latestSalary = $report->latestCompletedSalaryRequest)
-                            @php($salaryStates = $report->salary_report_states ?? [])
                             @php
+                                $latestSalary = $report->latestCompletedSalaryRequest;
+                                $salaryStates = $report->salary_report_states ?? [];
                                 $phoneDigits = preg_replace('/\D/', '', (string) $report->phone);
                                 $formattedPhone = strlen($phoneDigits) > 3
                                     ? substr($phoneDigits, 0, 3).'-'.substr($phoneDigits, 3)
